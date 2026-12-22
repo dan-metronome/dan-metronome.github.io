@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Two Centimetres</title>
+<style>
+html,body{margin:0;min-height:100%;background:#000;color:#8a8478;font:15px/1.5 Georgia,serif}
+body{display:flex;align-items:center;justify-content:center}
+.f{width:min(100vw,calc((100vh - 4.5em)*16/9))}
+video{display:block;width:100%;aspect-ratio:16/9}
+.u{display:flex;align-items:center;gap:1.2em;padding:.8em 0 0 .2em;height:2.6em}
+button{width:2.2em;height:2.2em;border:1.5px solid rgba(255,255,255,.7);border-radius:50%;background:none;cursor:pointer;padding:0;position:relative;flex:none}
+button::after{content:"";position:absolute;left:54%;top:50%;transform:translate(-50%,-50%);border-style:solid;border-width:.38em 0 .38em .64em;border-color:transparent transparent transparent rgba(255,255,255,.85)}
+button:hover{border-color:#fff}
+a{color:#8a8478}a:hover{color:#cfc8b8}
+</style>
+</head>
+<body>
+<div class="f">
+<video playsinline preload="none" poster="../../media/two-centimetres.jpg" src="../../media/two-centimetres.mp4"></video>
+<div class="u"><button aria-label="Play"></button><!--LIVE<a href="live/">the live page</a>LIVE--></div>
+</div>
+<script>
+const v=document.querySelector('video'),b=document.querySelector('button');
+b.addEventListener('click',()=>{b.remove();v.controls=true;v.play()});
+</script>
+</body>
+</html>
