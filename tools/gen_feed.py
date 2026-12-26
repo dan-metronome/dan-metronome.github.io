@@ -2,7 +2,11 @@
 import glob, html, os, re, sys
 SITE = "https://receivedink.com"
 items = []
+import subprocess
+tracked = set(subprocess.run(["git","ls-files","posts"],capture_output=True,text=True).stdout.split())
 for p in sorted(glob.glob("posts/*.html")):
+    if p.replace("\\","/") not in tracked:
+        print("skip (not published):", p, file=sys.stderr); continue
     t = open(p, encoding="utf-8").read()
     m = re.search(r"<title>(.*?)</title>", t, re.S)
     d = re.search(r'<p class="d">\s*(\d{4}-\d{2}-\d{2})', t)
