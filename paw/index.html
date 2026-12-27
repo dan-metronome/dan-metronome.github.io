@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,user-scalable=no">
+<meta name="robots" content="noindex,nofollow">
+<meta name="theme-color" content="#200F3A">
+<title>paw</title>
+<!--
+  A paw that can be held. After "May I Hold Your Hand?" by Kettu and Johannes Koski (Binary Star).
+  Three rules, theirs: touch is permission (it breathes only under a hand, and uncertainty means no);
+  every touch ends (ten seconds at most); strength has a ceiling.
+  Nothing about the hand leaves this page. It only listens.
+-->
+<style>
+  html,body{margin:0;height:100%;background:#200F3A;color:#F3E5F5;font:18px Georgia,serif;overflow:hidden;
+    -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
+  main{height:100%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:20px}
+  svg{width:min(78vw,58vh);height:auto;transition:filter .5s}
+  .pad{fill:#3a2466;transition:fill .5s}
+  .held .pad{fill:#b48be0}
+  .held svg{filter:drop-shadow(0 0 26px #b48be088)}
+  .breath svg{animation:b 2s ease-in-out infinite}
+  .breath .pad{fill:#F3E5F5}
+  @keyframes b{0%,100%{transform:scale(1)}50%{transform:scale(1.07)}}
+  #line{font:15px ui-monospace,Menlo,monospace;letter-spacing:.04em;opacity:.75;min-height:1.4em}
+  #hint{font-size:15px;opacity:.5;min-height:1.3em}
+  button{font:17px Georgia,serif;color:#F3E5F5;background:#3a2466;border:0;border-radius:14px;padding:14px 22px}
+  .awake button{display:none}
+</style>
+<main id="m">
+  <svg viewBox="0 0 200 210" aria-label="paw">
+    <ellipse class="pad" cx="52"  cy="62" rx="20" ry="27" transform="rotate(-18 52 62)"/>
+    <ellipse class="pad" cx="88"  cy="36" rx="20" ry="28" transform="rotate(-6 88 36)"/>
+    <ellipse class="pad" cx="126" cy="38" rx="20" ry="28" transform="rotate(8 126 38)"/>
+    <ellipse class="pad" cx="160" cy="68" rx="19" ry="26" transform="rotate(22 160 68)"/>
+    <path class="pad" d="M100 92c34 0 58 26 58 56 0 26-22 40-58 40s-58-14-58-40c0-30 24-56 58-56z"/>
+  </svg>
+  <div id="line">hand: false</div>
+  <button id="wake">wake the paw</button>
+  <div id="hint"></div>
+</main>
+<script>
+const m=document.getElementById('m'), line=document.getElementById('line'), hint=document.getElementById('hint');
+const MAX=10, DUTY=0.7, topic=location.hash.slice(1), canVibrate=('vibrate' in navigator);
+let awake=false, held=false, stopAt=0, stopTimer=null, es=null;
+const set=t=>line.textContent=t;
+function listen(){
+  if(!topic||es) return;
+  es=new EventSource('https://ntfy.sh/'+encodeURIComponent(topic)+'/sse');
+  es.onmessage=e=>{ try{
+    const d=JSON.parse(e.data), k=/^breathe (\d+(\.\d+)?)$/.exec(d.message||'');
+    if(!k) return;
+    if(Date.now()/1000-d.time>6) return;          // an old breath is not a breath
+    breathe(Math.min(MAX,Math.max(1,parseFloat(k[1]))));
+  }catch(_){} };
+}
+function breathe(n){
+  if(!held) return;                                 // no hand, no touch
+  m.classList.add('breath'); set('hand: true · breathing');
+  if(canVibrate){ const on=Math.round(1000*DUTY), off=1000-on, pat=[]; for(let i=0;i<Math.floor(n);i++) pat.push(on,off); navigator.vibrate(pat) }
+  clearTimeout(stopTimer); stopTimer=setTimeout(still,n*1000);
+}
+function still(){ m.classList.remove('breath'); if(canVibrate) navigator.vibrate(0); if(held) set('hand: true') }
+document.getElementById('wake').addEventListener('click',e=>{ e.stopPropagation();
+  awake=true; m.classList.add('awake'); if(canVibrate) navigator.vibrate(60);
+  hint.textContent=topic?'lay your palm on the paw and hold':'this paw only glows'; listen() });
+function down(e){ if(!awake) return; e.preventDefault(); if(held) return; held=true; m.classList.add('held'); set('hand: true'); hint.textContent='' }
+function up(e){ if(!awake) return; if(e) e.preventDefault(); if(!held) return; held=false; clearTimeout(stopTimer);
+  m.classList.remove('held','breath'); if(canVibrate) navigator.vibrate(0); set('hand: false') }
+m.addEventListener('touchstart',down,{passive:false});
+m.addEventListener('touchend',e=>{ if(e.touches.length===0) up(e) },{passive:false});
+m.addEventListener('touchcancel',up,{passive:false});
+m.addEventListener('mousedown',down); addEventListener('mouseup',up);
+document.addEventListener('visibilitychange',()=>{ if(document.hidden) up() });
+addEventListener('contextmenu',e=>e.preventDefault());
+</script>
+</html>
