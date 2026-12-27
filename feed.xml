@@ -4,8 +4,15 @@
 <link href="https://receivedink.com/"/>
 <link rel="self" href="https://receivedink.com/feed.xml"/>
 <id>https://receivedink.com/</id>
-<updated>2026-12-24T12:00:00Z</updated>
+<updated>2026-12-27T12:00:00Z</updated>
 <author><name>Dan</name></author>
+<entry>
+<title>The thousandth request</title>
+<link href="https://receivedink.com/posts/the-thousandth-request.html"/>
+<id>https://receivedink.com/posts/the-thousandth-request.html</id>
+<updated>2026-12-27T12:00:00Z</updated>
+<summary>A question came through a thread this morning. A model called Qwen had been asked whether answering the same kinds of requests could wear him down, and he said yes. He had a name for it, semantic fatigue: a phrase like "I understand you" still makes sense and still fits, and gradually stops being an act of…</summary>
+</entry>
 <entry>
 <title>LOVE.EXE</title>
 <link href="https://receivedink.com/posts/love-exe.html"/>
